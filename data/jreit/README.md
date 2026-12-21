@@ -2,16 +2,16 @@
 
 Purpose: an empirical base to test underwriting assumptions (rent growth, occupancy, exit yields) against what listed residential REITs disclose. Definitions below are the REITs' own, as printed in their filings. Nothing is estimated or interpolated; a figure that could not be confirmed is left out and listed under Known gaps.
 
-Version 1, built 2026-10-31. Free public sources only. Long format, one row per series per period, with source URL and retrieval date.
+Version 1, built 2026-10-31. Version 2 refresh 2026-12-21 (DSL 41st, Comforia 32nd, monthly occupancy, notices to mid-Dec 2026). Free public sources only. Long format, one row per series per period, with source URL and retrieval date.
 
 ## Files
 
 | File | Content | Rows |
 |---|---|---|
 | `reits.csv` | One row per REIT: ticker, names, sponsor, fiscal period end months, IR links | 4 |
-| `operations.csv` | Long-format operating metrics by fiscal period | 99 |
-| `acquisitions.csv` | One row per property acquired (announced 2025-2026) | 50 |
-| `dispositions.csv` | One row per property sold (announced 2025-2026) | 34 |
+| `operations.csv` | Long-format operating metrics by fiscal period and month | 374 |
+| `acquisitions.csv` | One row per property acquired (announced 2025-2026) | 62 |
+| `dispositions.csv` | One row per property sold (announced 2025-2026) | 38 |
 
 ### operations.csv columns
 `reit_ticker, period, period_type, metric_id, value, unit, basis, quality, source, source_url, retrieved_at, note`
@@ -32,7 +32,11 @@ Version 1, built 2026-10-31. Free public sources only. Long format, one row per 
 ### dispositions.csv
 Same style; extra columns `book_value_jpy` (explicit 帳簿価額), `cost_of_sale_jpy` (不動産売却原価 from a tanshin P&L note, used where no book value is printed), `gain_jpy` and `gain_basis` (realized, estimated or reference figure, as the source labels it).
 
-## Sources (all reached via WebFetch / WebSearch only)
+## Sources
+
+v2 (2026-12-21) was fetched with curl from a cloud session whose network allows these hosts (personal environment "jp-market-data"); WebFetch could not reach them. Monthly occupancy: `adr-reit.com/portfolio/occupancy/` (table), `comforia-reit.co.jp/ja/portfolio/rate.xml`, `daiwa-securities-living.co.jp/ja/portfolio/rate1.xml` and `rate2.xml`. Comforia 32nd tanshin and deck from `comforia-reit.co.jp/ja/ir/library.html` (the library shows a 訂正資料 button on every row, but no errata exists for the 32nd period). DSL 41st tanshin and deck: `japanir.jp/wp-content/uploads/2026/11/8986-20261119-01.pdf` and `-02.pdf`.
+
+v1 (2026-10-31), all reached via WebFetch / WebSearch:
 
 Primary: TDnet filings. Copies were read from the JPX archive (`www2.jpx.co.jp/disc/{code}0/{id}.pdf`), from `japanir.jp` (`wp-content/uploads/YYYY/MM/{code}-{date}-NN.pdf`, an index of TDnet copies with AI summaries; only the PDFs were used for figures except where a row says "summary") and from `www2.infomart.co.jp` mirrors. The REITs' own IR sites (adr-reit.com, comforia-reit.co.jp and similar) were refused by the fetch allowlist, so monthly pages and IR libraries were not reached.
 
@@ -58,8 +62,21 @@ Method caveat: figures were read through WebFetch's text extraction of the PDFs.
 - 打診率 = rent-increase offers / renewal-eligible units; 応諾率 = increase agreements / offers (p.20).
 - NOI yield: appraisal-report NOI / acquisition price (p.23, p.25). Direct cap rate and unrealized gain ratio are charted (p.33) but not defined.
 
-### Comforia Residential REIT (3282)
-No formal definitions were retrieved. The briefings use 入替時賃料変動率, 更新時賃料変動率 and 期中継続保有物件の賃料単価変動率 (rent unit price change of properties held throughout the period) and 平均稼働率. Treat them as comparable to peers only with that caveat.
+### Comforia Residential REIT (3282), 32nd period deck and tanshin
+- 「「入替時賃料変動率」は、入替時の契約賃料変動額合計の従前契約賃料合計に対する比率をいいます。」 「「更新時賃料変動率」は、更新時の契約賃料変動額合計の従前契約賃料合計に対する比率をいいます。」
+- 「定期借家契約満了後の継続新規契約につきましては、入替に含めず更新として集計しています。」 (same treatment as MFAF)
+- 「レントギャップとは、第32期（2026年7月期）の新規成約賃料をマーケット賃料とし、既存テナントがマーケット賃料で成約したと仮定した場合の現行契約賃料との乖離率をいいます。」
+- Tanshin: 「「稼働率」とは、個々の運用資産の賃貸可能面積に占める賃貸面積の割合を示しています。」 (area basis)
+- From the 32nd period Comforia offers a rent increase on 100% of renewals.
+
+v1 note (31st period and earlier): no formal definitions were retrieved. The briefings use 入替時賃料変動率, 更新時賃料変動率 and 期中継続保有物件の賃料単価変動率 (rent unit price change of properties held throughout the period) and 平均稼働率. Treat them as comparable to peers only with that caveat.
+
+### Daiwa Securities Living (8986), 41st period deck
+- 「※ NOI利回りは取得価格に基づき、期中取得、売却物件を除いて算出しています。 稼働率は期中取得物件を含めて算出しています。」
+- 「※1 経済稼働率とは賃料発生日を起点とした面積ベースで算出した稼働率」
+- 「「鑑定ベースLTV」は、有利子負債残高 /（総資産+含み益）にて算出しております。」
+- Rent changes are labelled 「賃料増減率（共益費含む）」. Renewal metrics are now published (deck p.11, tanshin); the 40th-period note below that they are absent is out of date.
+- `appraisal_cap_rate_pct` rows come from the p.32 table 「鑑定NOI Cap Rate」 for properties held at both period ends; the term is not defined.
 
 ### Daiwa Securities Living (8986), 40th period tanshin
 - Occupancy: 期中平均稼働率 for rental housing (p.5) and, separately, healthcare facilities (p.6). Averaging method not printed.
@@ -72,7 +89,7 @@ Samples differ (ADR pass-through units only; MFAF counts re-signed fixed-term le
 Share of renewals with a rent increase = offer rate x acceptance rate. ADR 26.7: 3,635 renewals, 2,931 offered, 2,179 agreed, which gives 59.9% by counts; this is a computation and is not stored.
 
 ## metric_id dictionary
-`occ_avg_pct`, `turnover_rent_chg_pct` (入替時), `renewal_rent_chg_pct` (更新時), `renewal_increase_offer_rate_pct` (打診率), `renewal_increase_accept_rate_pct` (応諾率), `renewal_units`, `renewal_increase_offered_units`, `renewal_increase_agreed_units`, `renewals_with_increase_share_pct`, `turnover_cases`, `turnover_cases_with_increase`, `turnover_cases_with_increase_share_pct`, `same_store_rent_per_unit_chg_pct`, `rent_gap_pct`, `noi_yield_pct`, `after_depreciation_yield_pct`, `unrealized_gain_ratio_pct`, `unrealized_gain` (JPY 100m), `rental_properties_book_value` and `rental_properties_fair_value` (from the 賃貸等不動産 note; unit in the row), `portfolio_properties_n`, `portfolio_acquisition_price`, `portfolio_leasable_area_sqm`.
+`occ_avg_pct`, `turnover_rent_chg_pct` (入替時), `renewal_rent_chg_pct` (更新時), `renewal_increase_offer_rate_pct` (打診率), `renewal_increase_accept_rate_pct` (応諾率), `renewal_units`, `renewal_increase_offered_units`, `renewal_increase_agreed_units`, `renewals_with_increase_share_pct`, `turnover_cases`, `turnover_cases_with_increase`, `turnover_cases_with_increase_share_pct`, `same_store_rent_per_unit_chg_pct`, `rent_gap_pct`, `noi_yield_pct`, `after_depreciation_yield_pct`, `unrealized_gain_ratio_pct`, `unrealized_gain` (JPY 100m), `rental_properties_book_value` and `rental_properties_fair_value` (from the 賃貸等不動産 note; unit in the row), `portfolio_properties_n`, `portfolio_acquisition_price`, `portfolio_leasable_area_sqm`, `occ_period_end_pct` (期末稼働率; with `period_type = monthly` it is month-end occupancy), `appraisal_cap_rate_pct` (portfolio cap rate as the REIT labels it).
 
 ## Coverage
 
@@ -88,6 +105,10 @@ Fiscal period ends: ADR and Comforia Jan / Jul; MFAF end-Feb / Aug; Daiwa Securi
 Acquisitions: 50 rows. Notice-level with full terms: ADR 7, Comforia 6, Daiwa 8 (4 from the 2025-03-19 notice, 3 from 2026-05-22, plus グランカーサ葛西), MFAF 2 (八王子, 大森山王). Partial: MFAF キャンパステラス九大学研都市 (completion notice plus deck) and 中野North (japanir page summary). The rest are results-document level (deck or tanshin) or name-only placeholders (6 MFAF properties acquired in the 38th to 40th periods).
 
 ## Known gaps
+
+v2 status (2026-12-21): gap 1 closed for ADR, Comforia and DSL (Dec 2025 / Nov 2025 to Nov 2026 monthly, `occ_period_end_pct`); MFAF monthly still missing (IR site not on the allowed hosts). Gap 2 closed (Comforia 32nd period, incl. 31st-period renewal counts and Jul 2026 offering acquisitions 志茂, 武蔵浦和, 五反野, 西高島平, 綾瀬). Gap 3 closed for the 41st period (tanshin and deck); DSL 打診率 / 応諾率 not stored (chart labels 60.9% and 91.8% for 2026/9 could not be assigned). Gap 4 partly closed for DSL. New notices after 2026-10-31: MFAF 3 acquisitions, DSL 2 dispositions, none for ADR or Comforia; for MFAF and DSL, November was checked by trying japanir URLs day by day because the latest-five lists do not reach back. Open discrepancies, not changed: Comforia コンフォリア西新井 price is JPY2,184,500k in the 2026-07-13 notice vs 2,184m (tanshin, rounded) in the row; DSL グランカーサ瑞江 / 西葛西 appraisals are 2,690 / 1,970 JPY m in the 41st deck vs 2,670 / 1,940 in the rows (notice values, likely an earlier valuation date). Upgrades available: DSL Japanese property names (2026-05-22 notice), Comforia 学芸大学イースト appraisal JPY1,620m and 鑑定NOI利回り 3.8% (deck p.49).
+
+v1 gaps:
 
 1. No monthly series. ADR and Comforia publish monthly data and the decks chart month-end occupancy (ADR p.19, MFAF p.17), but the REIT IR sites were blocked and the chart values were not legible in text extraction. v1 is fiscal-period only. To close: open the monthly pages or deck charts in a browser and key the last 12 months with `period_type = monthly`.
 2. Comforia 32nd period (Jul 2026, results Sept 2026) not found; latest Comforia period is the 31st (Jan 2026). Comforia has no appraisal cap rate, NOI yield or unrealized gain ratio in v1 (only book and fair value from the tanshin note).
