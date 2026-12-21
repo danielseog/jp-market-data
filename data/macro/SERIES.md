@@ -22,7 +22,7 @@ Columns: `series_id, period, value, unit, source, source_url, retrieved_at, note
 | kantei_cap_ask_70 | Shutoken resale condo asking price, 70 sqm basis (JPY 10k) | 東京カンテイ | ~19th-23rd |
 | athome_23k_ask | Tokyo 23 wards resale condo average listed price (JPY 10k) | アットホーム 価格動向 | ~end of month, prior month |
 | flat35_min_rate | Flat 35 lowest rate (%) | 住宅金融支援機構 | ~1st-2nd |
-| jgb10y_eom | 10-year JGB yield, month end (%) | MOF / market data | month end |
+| jgb10y_eom | 10-year JGB yield, month end (%) | MOF 国債金利情報 (jgbcm_all.csv, 10年 column, last business day); 2026-08 to 2026-10 rows are 新発10年 closing yields (JBTS / Kyodo), up to 0.05pt different | month end |
 | boj_policy_rate | BOJ policy rate (%) | 日本銀行 | meeting days |
 | jreit_adr_px | Advance Residence (3269) month-end price (JPY) | TSE | month end |
 | jreit_comforia_px | Comforia Residential (3282) month-end price (JPY) | TSE | month end |
